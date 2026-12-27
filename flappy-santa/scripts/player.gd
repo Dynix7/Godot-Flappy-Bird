@@ -2,12 +2,16 @@ extends CharacterBody2D
 
 signal died
 
-const SPEED = 250.0 #forward speed
-const GRAVITY = 1500.0
-const FLAP_STRENGTH = -500.0; #negative is up btw
+const START_SPEED = 250.0
+const MAX_SPEED = 550.0
+const SPEED_INCREASE_PER_SEC = 10.0 # how fast it ramps up
 
-var started = false;
-var alive = true;
+const GRAVITY = 1500.0
+const FLAP_STRENGTH = -500.0
+
+var speed = START_SPEED
+var started = false
+var alive = true
 
 func _physics_process(delta: float) -> void:
 	if not alive:
@@ -19,8 +23,11 @@ func _physics_process(delta: float) -> void:
 		
 	if not started:
 		return
-	velocity.x = SPEED
-	velocity.y += GRAVITY * delta # gravity moves bird down
+
+	speed = minf(speed + SPEED_INCREASE_PER_SEC * delta, MAX_SPEED)
+
+	velocity.x = speed
+	velocity.y += GRAVITY * delta
 	move_and_slide()
 	
 	$Sprite2D.rotation = clampf(velocity.y / 1000.0, -0.5, 0.8)
